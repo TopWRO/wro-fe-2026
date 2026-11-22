@@ -2703,14 +2703,30 @@ class CarController:
     def ai_run(self,
                stop_delta_deg: float = 1080.0,
                max_speed: float = AI_MAX_SPEED_DEFAULT,
-               loop_hz: float = AI_LOOP_HZ):
+               loop_hz: float = AI_LOOP_HZ,
+               color_swap: bool = False):
+        """Run AI with optional recording-compatible pillar color processing.
+
+        color_swap=True: RGB 320x240 -> PillarColorProcessor -> resize 160x120
+        -> AI prediction. False (default) retains the original image path.
+        Example: car.ai_run(stop_delta_deg=1080, color_swap=True)
+        One processor is reused for every frame in this call, with fresh tracking
+        state on the next ai_run call. Disabled calls never import the processor.
+        """
+        if not isinstance(color_swap, bool):
+            raise TypeError("color_swap must be True or False")
+        color_processor = None
+        if color_swap:
+            from recording_color_swap.pillar_color_processor import PillarColorProcessor
+            color_processor = PillarColorProcessor()
 
         loop_hz = float(loop_hz)
         target_dt = 1.0 / loop_hz
         max_speed = max(0.0, min(1.0, float(max_speed)))
         print(
             f"[ai_run] start, stop_delta={stop_delta_deg}°, "
-            f"max_speed={max_speed:.2f}, target={loop_hz:.1f} Hz"
+            f"max_speed={max_speed:.2f}, target={loop_hz:.1f} Hz, "
+            f"color_swap={'ON' if color_swap else 'OFF'}"
         )
 
         next_tick = time.monotonic()
@@ -2724,6 +2740,9 @@ class CarController:
 
             # 1. 相机取图
             raw = self.camera.run()
+            if color_processor is not None:
+                # Match recording: process the native RGB frame BEFORE resize.
+                raw = color_processor.run(raw)
             img = center_crop(raw)
 
             # 2. AI 推理
