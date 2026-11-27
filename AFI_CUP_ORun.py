@@ -103,24 +103,24 @@ def run_program(car, sense, run_clockwise):
     time.sleep(0.15)
 
     if run_clockwise == "CCW":
-#         car.gyro_turn(steer_cmd=-1,speed=0.15, target_angle_deg= -40,max_time=20.0)
-#         
-#         car.gyro_run(
-#             target_angle_deg=-40,
-#             speed=0.15,
-#             run_time=0.5,
-#             run_distance=3000
-#         )
-#         
-#         
-#         car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= -20,max_time=20.0)
-#         car.gyro_run(
-#             target_angle_deg=5,
-#             speed=-0.3,
-#             run_time=4,
-#             run_distance=3000
-#         )
-#         car.ai_run(stop_delta_deg = -1055)
+        car.gyro_turn(steer_cmd=-1,speed=0.15, target_angle_deg= -40,max_time=20.0)
+        
+        car.gyro_run(
+            target_angle_deg=-40,
+            speed=0.15,
+            run_time=0.5,
+            run_distance=3000
+        )
+        
+        
+        car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= -20,max_time=20.0)
+        car.gyro_run(
+            target_angle_deg=5,
+            speed=-0.3,
+            run_time=4,
+            run_distance=3000
+        )
+        #car.ai_run(stop_delta_deg = -1055, color_swap = True)
         time.sleep(30)
         
         

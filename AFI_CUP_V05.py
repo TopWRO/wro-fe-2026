@@ -44,7 +44,7 @@ CAPTURE_W, CAPTURE_H = (320, 240)
 CROP_W, CROP_H       = (160, 120)
 
 
-MODEL_PATH_CCW       = str(Path("~/PR_Models/Occwopt.h5").expanduser())
+MODEL_PATH_CCW       = str(Path("~/PR_Models/occw_allai.h5").expanduser())
 MODEL_PATH_CW        = str(Path("~/PR_Models/allOcwmypilot.h5").expanduser())
 Run_Clockwise        = "CCW"
 MODEL_PATH_DEFAULT   = MODEL_PATH_CCW
