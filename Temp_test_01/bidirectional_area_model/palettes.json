@@ -1,32 +1,38 @@
 {
   "red": {
     "median_hsv": [
-      177.0,
-      232.0,
-      159.0
+      178.0,
+      228.0,
+      152.0
     ],
-    "standard_photos_used": 34,
-    "example_source": "C:\\Users\\xiaoy\\Desktop\\captures_320x240_standard_red\\texture_20261115_143933_832745_raw.png",
-    "example_bbox": [
-      226,
-      36,
-      46,
-      53
-    ]
+    "standard_photos_used": 53,
+    "standard_photos_by_session": {
+      "baseline_20261115": 34,
+      "reviewed_20261122": 19
+    },
+    "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+    "input_resolution_wh": [
+      320,
+      240
+    ],
+    "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
   },
   "green": {
     "median_hsv": [
-      76.0,
-      213.0,
-      88.5
+      75.0,
+      196.0,
+      83.0
     ],
-    "standard_photos_used": 43,
-    "example_source": "C:\\Users\\xiaoy\\Desktop\\captures_320x240_standard_green\\texture_20261115_144408_541454_raw.png",
-    "example_bbox": [
-      205,
-      38,
-      43,
-      54
-    ]
+    "standard_photos_used": 86,
+    "standard_photos_by_session": {
+      "baseline_20261115": 43,
+      "reviewed_20261122": 43
+    },
+    "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+    "input_resolution_wh": [
+      320,
+      240
+    ],
+    "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
   }
 }

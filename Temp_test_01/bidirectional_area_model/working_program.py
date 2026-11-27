@@ -822,6 +822,8 @@ def color_masks(rgb, settings, color, history=None):
 def measure_target(d,shape):
     m=d['metrics'];m.update(average_edge_geometry(d))
     x,y,w,h=m['bbox_xywh'];local=np.zeros((h,w),np.uint8)
+    # Image-space distance cue for the fixed camera; this is a fraction, not centimeters.
+    m['bottom_y'] = (y + h) / shape[0]
     cv2.drawContours(local,[d['foreground_contour']-np.int32([x,y])],-1,255,-1)
     area=int(cv2.countNonZero(local));fraction=area/(shape[0]*shape[1])
     avg=m.get('average_w_over_h') if m.get('average_quad_valid') else None
