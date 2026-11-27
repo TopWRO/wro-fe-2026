@@ -27,7 +27,8 @@
 
 ## 可选红绿处理录制（2026-11-15）
 - 新入口：`recording_color_swap/recording_n03_color_swap.py`，基于 `Recording_N02.py`，原文件保留。
-- 新处理器：`recording_color_swap/pillar_color_processor.py`，基于 `Temp_test_01/bidirectional_area_model/green_red_live_area_model_320x240.py`，内嵌原模型和调色板；`PillarColorProcessor.run(rgb)` 可独立调用，不打开硬件。
+- 新处理器：`recording_color_swap/pillar_color_processor.py`，基于 `Temp_test_01/bidirectional_area_model/green_red_live_area_model_320x240.py`，内嵌模型和调色板；`PillarColorProcessor.run(rgb)` 可独立调用，不打开硬件。
+- 2026-11-27 双向模型融合 153 张新图与 212 张旧图。红柱使用投影面积和核心宽高比，绿柱再用归一化底边行辅助判断远近，并以 ±8 像素位移做训练扰动。配色通过 139 张标准柱原图重算。预览、录制和 V05 可选换色使用同一套标定，留出评估及距离代理的范围见 `Temp_test_01/bidirectional_area_model/fusion_calibration_20261127.json`。
 - 图像流：RGB **320×240** → 可选红绿替换 → 缩放 **160×120** → 与原 PS4 angle/throttle/mode 一起写 Tub。原油门录制阈值及电机控制参数保持原行为。
 - 启动前设置 `ENABLE_COLOR_SWAP`，或用 `--color-swap` / `--no-color-swap`；外部 `build_vehicle_recording(enable_color_swap=True/False)` 可覆盖默认值。仅非标准高度且分类可靠的柱子换色；标准/不确定目标保留原色。
 - 逐帧检测与边缘保护分开：每帧可靠判为tall/low立即换色，stand/unknown立即保留原色，遮挡后首个可靠识别结果不等待五帧。`pillar_color_processor.py` 的 `SWAP_CONFIRM_FRAMES = 5` 仅授权左右离场保护；目标进入左/右边缘后才用历史状态抵抗截断并补齐最多4像素浅锯齿。完整视野负证据或漏检清除保护资格，后续可重新累计；上下截断单独出现时不历史强制。无当前目标不画历史残影，超过6帧未匹配清除轨迹；保护大空白和相反颜色。实景遮挡/同位置目标替换仍需实测。
