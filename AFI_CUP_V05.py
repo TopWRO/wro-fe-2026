@@ -994,7 +994,7 @@ class CarController:
             ki = 0.0
             kd = 0.0
         """
-        kp = 0.01
+        kp = 0.03
         ki = 0.0
         kd = 0.0
 

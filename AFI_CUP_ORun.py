@@ -113,7 +113,7 @@ def run_program(car, sense, run_clockwise):
         )
         
         
-        car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= -20,max_time=20.0)
+        car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= -30,max_time=20.0)
         car.gyro_run(
             target_angle_deg=5,
             speed=-0.3,
