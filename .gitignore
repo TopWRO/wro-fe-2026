@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 .DS_Store
 data/
+
+/Temp_test_01/bidirectional_area_model/captures_bidirectional_320x240_no_red/

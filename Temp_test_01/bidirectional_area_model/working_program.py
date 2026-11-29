@@ -787,7 +787,67 @@ def main():
 
 """Shared extraction/rendering code embedded into the single-file Pi program."""
 
-def color_masks(rgb, settings, color, history=None):
+PARKING_BOARD_CALIBRATION = {
+    "blue_red_percent": 37,
+    "red_core_blue_percent": 34,
+    "blue_green_excess_percent": 10,
+    "calibration_date": "2026-11-29"
+}
+
+
+def parking_board_mask(rgb, calibration=None):
+    """Return a uint8 mask of parking-board pixels that must retain their RGB."""
+    if calibration is None:
+        calibration = PARKING_BOARD_CALIBRATION
+    # Pink board faces and red pillars overlap in hue under the car camera.
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    material = cv2.inRange(hsv, (149, 48, 30), (179, 255, 255))
+    material |= cv2.inRange(hsv, (0, 48, 30), (15, 255, 255))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(material, connectivity=8)
+    protected = np.zeros(material.shape, np.uint8)
+    kernel = np.ones((3, 3), np.uint8)
+
+    def core(pixels):
+        return cv2.morphologyEx(pixels.astype(np.uint8), cv2.MORPH_OPEN, kernel,
+                                borderType=cv2.BORDER_CONSTANT, borderValue=0)
+
+    for label in range(1, count):
+        x, y, w, h, area = stats[label]
+        if area < 6:
+            continue
+        roi = np.s_[y:y+h, x:x+w]
+        component = labels[roi] == label
+        r, g, b = cv2.split(rgb[roi].astype(np.int32))
+        # Use relative channels so the decision tolerates changes in brightness.
+        pink = (component & (100 * b >= calibration['blue_red_percent'] * r)
+                & (100 * (b - g) >= calibration['blue_green_excess_percent'] * r)
+                & (100 * g >= 10 * r))
+        if not pink.any():
+            continue
+        pink_core = core(pink)
+        if not pink_core.any():
+            if area > 24 or np.count_nonzero(pink) < area * 0.65:
+                continue
+            selected = component
+        else:
+            red = component & (100 * b < calibration['red_core_blue_percent'] * r)
+            if core(red).any():
+                # A shaded face on a real red pillar can look pink; associate its
+                # saturated pixels with the red core in this same component.
+                red_core = core(red | (component & (100 * g < 8 * r)))
+                pink_distance = cv2.distanceTransform(1 - pink_core, cv2.DIST_L2, 3)
+                red_distance = cv2.distanceTransform(1 - red_core, cv2.DIST_L2, 3)
+                selected = component & (pink_distance < red_distance)
+            else:
+                selected = component
+        protected[roi][selected] = 255
+    return protected
+
+
+def color_masks(rgb, settings, color, history=None, board_mask=None):
+    if board_mask is None:
+        board_mask = parking_board_mask(rgb)
+    board_pixels = board_mask != 0
     hsv=cv2.cvtColor(rgb,cv2.COLOR_RGB2HSV)
     c=rgb.astype(np.float32)
     if color=='red':
@@ -798,11 +858,15 @@ def color_masks(rgb, settings, color, history=None):
         strong=cv2.inRange(hsv,(35,settings.s_min,settings.v_min),(90,255,255))
         weak=cv2.inRange(hsv,(30,settings.weak_s_min,settings.weak_v_min),(94,255,255))
         plausible=(c[:,:,1]>c[:,:,0]*1.15)&(c[:,:,1]>c[:,:,2]*1.02)
+    plausible &= ~board_pixels
     strong[~plausible]=0;weak[~plausible]=0
     kernel=np.ones((3,3),np.uint8)
     strong=cv2.morphologyEx(strong,cv2.MORPH_CLOSE,kernel)
     # Keep a 1px-wide dark edge, but reject isolated one-pixel color noise by area.
     weak=cv2.morphologyEx(weak,cv2.MORPH_CLOSE,kernel)
+    # Closing can bridge a narrow parking-board strip between two pillars.
+    strong[board_pixels] = 0
+    weak[board_pixels] = 0
     selected=np.zeros(weak.shape,np.uint8)
     for seed,pad in [(strong,settings.grow_pixels),(history,0)]:
         if seed is None:continue
@@ -816,6 +880,7 @@ def color_masks(rgb, settings, color, history=None):
             selected[y0:y1,x0:x1]|=np.isin(local,hit).astype(np.uint8)*255
     contours=cv2.findContours(selected,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)[-2]
     cv2.drawContours(selected,contours,-1,255,cv2.FILLED)
+    selected[board_pixels] = 0
     return selected,weak,strong
 
 
@@ -840,9 +905,9 @@ def measure_target(d,shape):
     return m
 
 
-def extract_color(rgb,color,settings=None,history=None):
+def extract_color(rgb,color,settings=None,history=None,board_mask=None):
     settings=settings or Settings()
-    prepared=color_masks(rgb,settings,color,history)
+    prepared=color_masks(rgb,settings,color,history,board_mask=board_mask)
     _,ds=detect_red(rgb,settings,history,prepared)
     for d in ds:
         d['metrics']['source_color']=color
@@ -894,15 +959,17 @@ def paint_other_color(rgb,region,source,target,palettes):
     return x,y,cv2.cvtColor(hsvp,cv2.COLOR_HSV2RGB)
 
 
-def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None):
+def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None,board_mask=None):
     begin=time.perf_counter()
     if rgb.shape!=(240,320,3):raise ValueError('Expected native 320x240 RGB input; got {}'.format(rgb.shape))
     settings=settings or Settings();rules=rules or Rules()
+    if board_mask is None:
+        board_mask = parking_board_mask(rgb)
     all_ds=[];masks={};trackers=tracker
     for color in ['red','green']:
         tr=trackers[color] if trackers is not None else None
         hint=tr.hint(rgb.shape) if tr else None
-        prepared,ds=extract_color(rgb,color,settings,hint)
+        prepared,ds=extract_color(rgb,color,settings,hint,board_mask=board_mask)
         for d in ds:
             m=d['metrics'];model=MODELS[color];label,margin=infer_exported(model,m)
             m.update(model_label=label,model_margin=margin,classification_ratio=m['avg_ratio'],
@@ -913,7 +980,7 @@ def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None):
         if tr:tr.update(ds,rgb,settings,prepared[1])
         masks[color]=prepared[0];all_ds+=ds
     all_ds.sort(key=lambda d:d['metrics']['bbox_xywh'][0])
-    protected=np.zeros(rgb.shape[:2],np.uint8)
+    protected = board_mask.copy()
     for i,d in enumerate(all_ds,1):
         d['metrics']['id']=i
         if d['metrics']['decision'].endswith('KEEP'):
@@ -937,6 +1004,7 @@ def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None):
         out[y:y+h,x:x+w][selected]=paint[selected];changed|=region
         m['target_color']=target;m['changed_pixels']=int(cv2.countNonZero(region))
         m['render_bbox_xywh']=list(cv2.boundingRect(region))
+    process_frame.last_parking_board_mask = board_mask
     process_frame.last_color_masks=masks
     process_frame.last_timing_ms=(time.perf_counter()-begin)*1000
     return out,changed,all_ds

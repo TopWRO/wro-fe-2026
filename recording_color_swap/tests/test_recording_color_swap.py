@@ -601,6 +601,54 @@ class TemporalAndBorderChecks(unittest.TestCase):
             np.testing.assert_array_equal(out[80:120, :2], rgb[80:120, :2])
 
 
+class ParkingBoardChecks(unittest.TestCase):
+    board_rgb = (130, 31, 70)
+
+    def test_board_only_has_no_pillar_detection_or_changed_pixels(self):
+        rgb = np.full((240, 320, 3), 220, np.uint8)
+        rgb[45:145, 50:90] = self.board_rgb
+        for runtime in (processor, original):
+            with self.subTest(module=runtime.__name__):
+                out, changed, detections = runtime.process_frame(rgb)
+                self.assertEqual(detections, [])
+                self.assertFalse(changed.any())
+                np.testing.assert_array_equal(out, rgb)
+
+    def test_adjacent_pillar_swaps_while_board_and_its_inset_keep_their_rgb(self):
+        for color in ("red", "green"):
+            rgb = pillar(color, (45, 47, 40, 100))
+            rgb[47:147, 85:108] = self.board_rgb
+            # A notch in the pillar can be included in the straightened render mask.
+            rgb[85:92, 77:85] = self.board_rgb
+            board = np.all(rgb == self.board_rgb, axis=2)
+            for runtime in (processor, original):
+                with self.subTest(color=color, module=runtime.__name__):
+                    out, changed, detections = runtime.process_frame(rgb)
+                    self.assertEqual([d["metrics"]["source_color"] for d in detections],
+                                     [color])
+                    np.testing.assert_array_equal(out[board], rgb[board])
+                    self.assertFalse(changed[board].any())
+                    core = out[60:130, 52:68]
+                    expected = core[:, :, 1] > core[:, :, 0] if color == "red" else (
+                        core[:, :, 0] > core[:, :, 1])
+                    self.assertTrue(expected.all())
+
+    def test_board_replacing_confirmed_red_at_frame_edge_cannot_inherit_swap(self):
+        part = processor.PillarColorProcessor()
+        for _ in range(5):
+            part.run(pillar("red", (20, 47, 40, 100)))
+        self.assertTrue(part.last_detections[0]["metrics"]["edge_protection_ready"])
+        for x in (12, 4, 0):
+            rgb = pillar("red", (x, 47, 40, 100))
+            part.run(rgb)
+        self.assertTrue(part.last_detections[0]["metrics"]["edge_protection_active"])
+        rgb[47:147, :40] = self.board_rgb
+        out = part.run(rgb)
+        np.testing.assert_array_equal(out, rgb)
+        self.assertFalse(part.last_changed_mask.any())
+        self.assertEqual(part.last_detections, [])
+
+
 class RecordingGraphChecks(unittest.TestCase):
     def test_ide_run_without_arguments_uses_source_boolean(self):
         for enabled in (False, True):

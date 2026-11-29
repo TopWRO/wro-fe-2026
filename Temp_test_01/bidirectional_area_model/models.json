@@ -619,7 +619,13 @@
       }
     },
     "default_margin": 0.15,
-    "calibration_date": "2026-11-27"
+    "calibration_date": "2026-11-27",
+    "parking_board": {
+      "blue_red_percent": 37,
+      "red_core_blue_percent": 34,
+      "blue_green_excess_percent": 10,
+      "calibration_date": "2026-11-29"
+    }
   },
   "green": {
     "features": [
