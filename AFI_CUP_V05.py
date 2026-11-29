@@ -44,8 +44,8 @@ CAPTURE_W, CAPTURE_H = (320, 240)
 CROP_W, CROP_H       = (160, 120)
 
 
-MODEL_PATH_CCW       = str(Path("~/PR_Models/occw_allai.h5").expanduser())
-MODEL_PATH_CW        = str(Path("~/PR_Models/allOcwmypilot.h5").expanduser())
+MODEL_PATH_CCW       = str(Path("~/PR_Models/occw_color_all.h5").expanduser())
+MODEL_PATH_CW        = str(Path("~/PR_Models/ocw_color_all.h5").expanduser())
 Run_Clockwise        = "CCW"
 MODEL_PATH_DEFAULT   = MODEL_PATH_CCW
 AI_LOOP_HZ           = 15.0
@@ -994,8 +994,8 @@ class CarController:
             ki = 0.0
             kd = 0.0
         """
-        kp = 0.03
-        ki = 0.0
+        kp = 0.05
+        ki = 0.01
         kd = 0.0
 
         target_angle_deg = float(target_angle_deg)

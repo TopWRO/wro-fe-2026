@@ -44,12 +44,12 @@ CAPTURE_W, CAPTURE_H = (320, 240)
 CROP_W, CROP_H       = (160, 120)
 
 
-MODEL_PATH_CCW       = str(Path("/home/pi/Top WRO FE 2026/Models/TransferFccwmypilot.h5").expanduser())
+MODEL_PATH_CCW       = str(Path("/home/pi/PR_Models/PR_fccw.h5").expanduser())
 MODEL_PATH_CW        = str(Path("/home/pi/Top WRO FE 2026/Models/TransferFcwmypilot.h5").expanduser())
 Run_Clockwise        = "CCW"
 MODEL_PATH_DEFAULT   = MODEL_PATH_CCW
 AI_LOOP_HZ           = 15.0
-AI_MAX_SPEED_DEFAULT = 0.70   # AI throttle execution limiter; model output itself is unchanged
+AI_MAX_SPEED_DEFAULT = 0.50   # AI throttle execution limiter; model output itself is unchanged
 CONTROL_LOOP_HZ      = 20.0
 CONTROL_LOOP_DT      = 1.0 / CONTROL_LOOP_HZ
 

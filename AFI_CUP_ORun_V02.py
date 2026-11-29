@@ -113,32 +113,31 @@ def run_program(car, sense, run_clockwise):
     time.sleep(0.15)
 
     if run_clockwise == "CCW":
-#         car.gyro_turn(steer_cmd=-1,speed=0.15, target_angle_deg= -45,max_time=20.0)
-#         
-#         car.gyro_run(
-#             target_angle_deg=-45,
-#             speed=0.15,
-#             run_time=0.5,
-#             run_distance=3000
-#         )
-#         
-#         
-#         car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= -30,max_time=20.0)
-#         car.gyro_run(
-#             target_angle_deg=4,
-#             speed=-0.3,
-#             run_time=2.5,
-#             run_distance=3000
-#         )
-#         car.gyro_run(
-#             target_angle_deg=-20,
-#             speed=-0.3,
-#             run_time=1,
-#             run_distance=3000
-#         )
+        car.gyro_turn(steer_cmd=-1,speed=0.15, target_angle_deg= -45,max_time=20.0)
+        
+        car.gyro_run(
+            target_angle_deg=-45,
+            speed=0.15,
+            run_time=0.5,
+            run_distance=3000
+        )
+        
+        
+        car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= -30,max_time=20.0)
+        car.gyro_run(
+            target_angle_deg=4,
+            speed=-0.3,
+            run_time=2.5,
+            run_distance=3000
+        )
+        car.gyro_run(
+            target_angle_deg=-20,
+            speed=-0.3,
+            run_time=1,
+            run_distance=3000
+         )
         car.ai_run(stop_delta_deg = (-PARK_ANGLE + 25), color_swap = True)
         #time.sleep(30)
-        time.sleep(3)
         
         car.gyro_run_tof(
             target_angle_deg=-PARK_ANGLE,
@@ -147,7 +146,6 @@ def run_program(car, sense, run_clockwise):
             stop_dist_cm= 45,
             run_distance=100000.0,
             direction="back")
-        time.sleep(3)
 
         car.gyro_run(
             target_angle_deg=-PARK_ANGLE,
@@ -155,7 +153,6 @@ def run_program(car, sense, run_clockwise):
             run_time=3,
             run_distance=500
         )
-        time.sleep(3)
 
         
         
@@ -166,7 +163,6 @@ def run_program(car, sense, run_clockwise):
             target_angle_deg= (-PARK_ANGLE - 90),
             max_time=20.0
         )
-        time.sleep(3)
 
         #car.calibrate_gyro_from_side_wall(wall_angle_deg = (-PARK_ANGLE - 90))
 
@@ -177,25 +173,22 @@ def run_program(car, sense, run_clockwise):
             stop_dist_cm= 15 ,
             run_distance=100000.0,
             direction="back")
-        time.sleep(3)
 
         
         car.gyro_run(
             target_angle_deg=(-PARK_ANGLE - 90),
             speed=0.15,
-            run_time=0.7,
+            run_time=0.9,
             run_distance=500
         )
-        time.sleep(3)
 
         
         car.gyro_turn(
             steer_cmd=1,
             speed=0.15,
-            target_angle_deg= (-PARK_ANGLE - 20 ),
+            target_angle_deg= (-PARK_ANGLE - 25 ),
             max_time=20.0
         )
-        time.sleep(3)
 
         
 
@@ -209,7 +202,7 @@ def run_program(car, sense, run_clockwise):
             target_angle_deg=-PARK_ANGLE ,
             speed=0.15,
             wall_side="right",
-            wall_target_cm=26,
+            wall_target_cm=32,
             run_time=20,
             run_distance=20000
         )
@@ -284,27 +277,26 @@ def run_program(car, sense, run_clockwise):
 
     else:
         #Start from parkinglot
-#         car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= 40
-#                       ,max_time=20.0)
-#         
-#         car.gyro_run(
-#             target_angle_deg=40,
-#             speed=0.15,
-#             run_time=0.7,
-#             run_distance=3000
-#         )
-#         car.gyro_turn(steer_cmd=-1,speed=0.15, target_angle_deg= 15,max_time=20.0)
-# 
+        car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= 40,max_time=20.0)
+        
+        car.gyro_run(
+            target_angle_deg=40,
+            speed=0.15,
+            run_time=0.7,
+            run_distance=3000
+        )
+        car.gyro_turn(steer_cmd=-1,speed=0.15, target_angle_deg= 15,max_time=20.0)
+
 #         car.gyro_run(
 #             target_angle_deg=-5,
 #             speed=-0.3,
-#             run_time=1.5
-#             ,
-#             run_distance=3000
-#         )
-#         time.sleep(30)
+#              run_time=1.5,
+#              run_distance=3000
+#          )
+        
+        #time.sleep(30)
         #ai run
-        car.ai_run(stop_delta_deg = PARK_ANGLE-25)
+        car.ai_run(stop_delta_deg = PARK_ANGLE-25, color_swap = True)
         #time.sleep(2) 
         
         
@@ -339,9 +331,9 @@ def run_program(car, sense, run_clockwise):
         
         car.gyro_run_tof(
             target_angle_deg=(PARK_ANGLE + 90),
-            speed=-0.2,
+            speed=-0.15,
             run_time=10000,
-            stop_dist_cm= 8,
+            stop_dist_cm= 10,
             run_distance=100000.0,
             direction="back")
        # time.sleep(2)
@@ -377,7 +369,7 @@ def run_program(car, sense, run_clockwise):
             target_angle_deg=PARK_ANGLE,
             speed=0.15,
             wall_side="left",
-            wall_target_cm=26,
+            wall_target_cm=28,
             run_time=20,
             run_distance=20000
         )
