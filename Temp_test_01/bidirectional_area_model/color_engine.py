@@ -60,7 +60,7 @@ def color_masks(rgb, settings, color, history=None, board_mask=None):
         weak=cv2.inRange(hsv,(0,settings.weak_s_min,settings.weak_v_min),(18,255,255))|cv2.inRange(hsv,(158,settings.weak_s_min,settings.weak_v_min),(179,255,255))
         plausible=(c[:,:,0]>c[:,:,1]*1.25)&(c[:,:,0]>c[:,:,2]*1.03)
     else:
-        strong=cv2.inRange(hsv,(35,settings.s_min,settings.v_min),(90,255,255))
+        strong=cv2.inRange(hsv,(35,settings.s_min,settings.green_v_min),(90,255,255))
         weak=cv2.inRange(hsv,(30,settings.weak_s_min,settings.weak_v_min),(94,255,255))
         plausible=(c[:,:,1]>c[:,:,0]*1.15)&(c[:,:,1]>c[:,:,2]*1.02)
     plausible &= ~board_pixels

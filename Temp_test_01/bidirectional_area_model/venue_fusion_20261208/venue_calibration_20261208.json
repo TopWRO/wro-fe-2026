@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-08",
+  "venue_capture_date": "2026-12-07",
+  "venue_folders": {
+    "captures_bidirectional_320x240_xianchang_red_regular": 67,
+    "captures_bidirectional_320x240_xianchang_red_short": 59,
+    "captures_bidirectional_320x240_xianchang_red_tall": 69,
+    "captures_bidirectional_320x240_xianchang_green_regular": 120,
+    "captures_bidirectional_320x240_xianchang_green_tall": 41,
+    "captures_bidirectional_320x240 (unlabelled, 29 readable + 19 zero-byte files; visually short green, used as green_low)": 29
+  },
+  "other_sessions": "2026-11-15 pillar_area_model/captures_320x240_* (238) and 2026-11-22 captures_bidirectional_320x240_{red,green}_{short,mid,tall} (246); 129 no_red parking frames used only as negatives",
+  "photos_location": "venue photos were NOT committed; kept in ~/Downloads/bidirectional_area_model on the Mac",
+  "root_cause": "At the venue, tall green pillars in front of the dark maroon wall measured HSV V 53-66 on the upper faces. The strong-seed threshold v_min=70 cut those faces, growth is limited to seed bbox +2 px, so close tall green pillars were measured as standard height.",
+  "changes": {
+    "Settings.green_v_min": "55 (green strong seed only; red keeps v_min=70). Compared 70/55/45 offline; 45 gave similar results, 55 chosen as the smaller change.",
+    "training_filter": "largest target of the folder colour; area/(bbox w*h)>=0.35 and box_ratio, full_box_ratio <=2.5 (removes 5 full-view 2026-11-22 non-pillar detections that had box_ratio 20-28)",
+    "red": "features log_area+box_ratio, pooled red+green samples, RBF C=10 gamma=0.2, full views plus top-only-clipped frames, 723 samples, 91 SV",
+    "green": "features log_area+full_box_ratio+bottom_y, green only, RBF C=10 gamma=1, +-8 px bottom-row jitter, full views, 362 samples, 114 SV",
+    "margin": 0.15,
+    "palettes": "unchanged"
+  },
+  "grouped_cv_venue": {
+    "method": "venue frames in 5 grouped folds (4 consecutive frames per group), all other sessions always in training, 3 seeds; counts are summed over 3 seeds",
+    "green_v70_retrained_only": {
+      "standard_swapped": [
+        9,
+        276
+      ],
+      "special_missed": [
+        48,
+        189
+      ]
+    },
+    "green_v55_final": {
+      "standard_swapped": [
+        7,
+        273
+      ],
+      "special_missed": [
+        8,
+        132
+      ]
+    },
+    "red_final_full_view": {
+      "standard_swapped": [
+        3,
+        129
+      ],
+      "special_missed": [
+        0,
+        168
+      ]
+    },
+    "red_final_clipped": {
+      "standard_swapped": [
+        21,
+        69
+      ],
+      "special_missed": [
+        23,
+        210
+      ]
+    }
+  },
+  "grouped_cv_old_sessions": {
+    "green_v55_final": {
+      "standard_swapped": [
+        2,
+        264
+      ],
+      "special_missed": [
+        5,
+        417
+      ]
+    },
+    "red_final_full_view": {
+      "standard_swapped": [
+        0,
+        171
+      ],
+      "special_missed": [
+        12,
+        264
+      ]
+    }
+  },
+  "single_frame_replay_all_frames": {
+    "note": "process_frame without tracker on every readable frame, including clipped frames and training frames; [correct,total] for the main target, plus frames where any other detection was recoloured",
+    "venue": {
+      "green_low": {
+        "old": [
+          28,
+          29
+        ],
+        "new": [
+          27,
+          29
+        ]
+      },
+      "green_stand": {
+        "old": [
+          112,
+          120
+        ],
+        "new": [
+          120,
+          120
+        ]
+      },
+      "green_tall": {
+        "old": [
+          19,
+          41
+        ],
+        "new": [
+          35,
+          41
+        ]
+      },
+      "red_low": {
+        "old": [
+          57,
+          59
+        ],
+        "new": [
+          55,
+          59
+        ]
+      },
+      "red_stand": {
+        "old": [
+          51,
+          67
+        ],
+        "new": [
+          59,
+          67
+        ]
+      },
+      "red_tall": {
+        "old": [
+          64,
+          69
+        ],
+        "new": [
+          64,
+          69
+        ]
+      },
+      "total": {
+        "old": [
+          331,
+          385
+        ],
+        "new": [
+          360,
+          385
+        ]
+      },
+      "frames_with_stray_recolour": {
+        "old": 77,
+        "new": 4
+      }
+    },
+    "2026-11-22": {
+      "green_low": {
+        "old": [
+          44,
+          50
+        ],
+        "new": [
+          44,
+          50
+        ]
+      },
+      "green_stand": {
+        "old": [
+          55,
+          58
+        ],
+        "new": [
+          57,
+          58
+        ]
+      },
+      "green_tall": {
+        "old": [
+          14,
+          36
+        ],
+        "new": [
+          30,
+          36
+        ]
+      },
+      "red_low": {
+        "old": [
+          35,
+          37
+        ],
+        "new": [
+          32,
+          37
+        ]
+      },
+      "red_stand": {
+        "old": [
+          26,
+          31
+        ],
+        "new": [
+          27,
+          31
+        ]
+      },
+      "red_tall": {
+        "old": [
+          27,
+          34
+        ],
+        "new": [
+          23,
+          34
+        ]
+      }
+    },
+    "2026-11-15": {
+      "green": {
+        "old": [
+          138,
+          140
+        ],
+        "new": [
+          140,
+          140
+        ]
+      },
+      "red": {
+        "old": [
+          98,
+          98
+        ],
+        "new": [
+          98,
+          98
+        ]
+      }
+    },
+    "no_red_parking_frames_with_stray_recolour": {
+      "old": 53,
+      "new": 14
+    }
+  },
+  "timing_mac_ms": {
+    "old_mean": 1.9,
+    "new_mean": 1.8,
+    "frames": 129
+  },
+  "not_verified": [
+    "Pi 5 timing",
+    "moving-car video with the tracker",
+    "green short at the venue is only the unlabelled folder (29 frames)"
+  ]
+}
