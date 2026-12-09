@@ -67,3 +67,22 @@
   测试以模拟摄像头、PS4、电机和 Tub 验证整条图像/标签路径。
 
 保留原 Recording_N02.py 和原 green_red_live_area_model_320x240.py 以便回溯与比对。
+
+场地蓝线/橙线排除（2026-12-09，floor_line_tool.py）：
+  问题：橙线色相接近红色，近处的粗橙线会被当成红色矮柱涂成绿色；模型训练时没见过绿色的线。
+  做法：现场拍线 -> 标定线的 HSV 范围 -> 写入本目录 floor_lines.json。
+  处理器（Recording N3、V05 ai_run 换色、本处理器自带预览）启动时读取该文件：
+  一块红/绿检测区域里线颜色占一半以上就整块丢掉，不换色；柱子本身的面积和形状不改动。
+  没有 floor_lines.json 或 enabled=false 时，行为与原来完全相同。
+  以下步骤只开摄像头或只读照片，不会让电机转动：
+    cd "/home/pi/Top WRO FE 2026/recording_color_swap"
+    /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/orange
+    /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/blue
+      （对着线按 S 保存，Q 退出；每种线 10~20 张，远近/左右/转角/不同灯光）
+    /home/pi/env/bin/python floor_line_tool.py calibrate
+      （打印颜色范围、柱子照片排除前后对比；生成 floor_line_photos/calibration_sheet.png）
+    /home/pi/env/bin/python pillar_color_processor.py
+      （实时检查；启动时打印 Floor-line exclusion ...）
+    /home/pi/env/bin/python floor_line_tool.py status | disable | enable | check
+  注意：Temp_test_01/bidirectional_area_model 里的独立预览不读 floor_lines.json，检查请用本目录的预览。
+  修改 floor_lines.json 后需要重新启动 V05 / 录制 / 预览才生效。

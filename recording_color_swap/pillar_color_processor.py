@@ -589,7 +589,73 @@ def parking_board_mask(rgb, calibration=None):
     return protected
 
 
-def color_masks(rgb, settings, color, history=None, edge_history=None, board_mask=None):
+# Optional venue calibration written by floor_line_tool.py. Without this file the
+# processor behaves exactly as before.
+FLOOR_LINES_PATH = Path(__file__).resolve().with_name('floor_lines.json')
+FLOOR_LINE_MODE = 'component'
+
+
+def load_floor_lines(path=None, quiet=False):
+    """Return enabled floor-line HSV ranges as [(name, hsv_min, hsv_max, min_share)]."""
+    path = FLOOR_LINES_PATH if path is None else Path(path).expanduser()
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        print('WARNING: floor-line file ignored ({}): {}'.format(path, exc), file=sys.stderr)
+        return []
+    if not isinstance(data, dict) or not data.get('enabled', False):
+        return []
+    share = float(data.get('min_line_share', 0.5))
+    lines = []
+    for name, line in sorted((data.get('lines') or {}).items()):
+        try:
+            low = tuple(int(v) for v in line['hsv_min'])
+            high = tuple(int(v) for v in line['hsv_max'])
+        except (KeyError, TypeError, ValueError):
+            print('WARNING: floor line {!r} ignored: needs hsv_min/hsv_max'.format(name), file=sys.stderr)
+            continue
+        if len(low) != 3 or len(high) != 3 or not (0 <= low[0] <= high[0] <= 179):
+            print('WARNING: floor line {!r} ignored: bad HSV range'.format(name), file=sys.stderr)
+            continue
+        lines.append((name, low, high, share))
+    if lines and not quiet:
+        print('Floor-line exclusion ({}): {}'.format(path.name, ', '.join(
+            '{} H{}-{} S>={} V>={}'.format(n, lo[0], hi[0], lo[1], lo[2]) for n, lo, hi, _ in lines)))
+    return lines
+
+
+def floor_line_mask(rgb, lines, hsv=None):
+    """uint8 mask of pixels matching a calibrated floor-line color, or None."""
+    if not lines:
+        return None
+    if hsv is None:
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+    mask = np.zeros(rgb.shape[:2], np.uint8)
+    for _, low, high, _ in lines:
+        mask |= cv2.inRange(hsv, low, high)
+    return mask
+
+
+def drop_floor_line_components(selected, strong, line_mask, min_share):
+    """Remove whole detected regions made mostly of floor-line color.
+
+    Pillar regions are left untouched (their area/aspect features do not move);
+    a line that merely touches a pillar stays part of that region as before.
+    """
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(selected, connectivity=8)
+    for label in range(1, count):
+        x, y, w, h, area = stats[label]
+        roi = np.s_[y:y+h, x:x+w]
+        component = labels[roi] == label
+        if np.count_nonzero(line_mask[roi][component]) >= min_share * area:
+            selected[roi][component] = 0
+            strong[roi][component] = 0
+
+
+def color_masks(rgb, settings, color, history=None, edge_history=None, board_mask=None,
+                line_mask=None, line_share=0.5):
     if board_mask is None:
         board_mask = parking_board_mask(rgb)
     board_pixels = board_mask != 0
@@ -604,6 +670,8 @@ def color_masks(rgb, settings, color, history=None, edge_history=None, board_mas
         weak=cv2.inRange(hsv,(30,settings.weak_s_min,settings.weak_v_min),(94,255,255))
         plausible=(c[:,:,1]>c[:,:,0]*1.15)&(c[:,:,1]>c[:,:,2]*1.02)
     plausible &= ~board_pixels
+    if line_mask is not None and FLOOR_LINE_MODE == 'pixel':
+        plausible &= line_mask == 0
     strong[~plausible]=0;weak[~plausible]=0
     kernel=np.ones((3,3),np.uint8)
     strong=cv2.morphologyEx(strong,cv2.MORPH_CLOSE,kernel)
@@ -631,6 +699,8 @@ def color_masks(rgb, settings, color, history=None, edge_history=None, board_mas
     contours=cv2.findContours(selected,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)[-2]
     cv2.drawContours(selected,contours,-1,255,cv2.FILLED)
     selected[board_pixels] = 0
+    if line_mask is not None and FLOOR_LINE_MODE == 'component':
+        drop_floor_line_components(selected, strong, line_mask, line_share)
     return selected,weak,strong
 
 
@@ -655,9 +725,9 @@ def measure_target(d,shape):
     return m
 
 
-def extract_color(rgb,color,settings=None,history=None,edge_history=None,board_mask=None):
+def extract_color(rgb,color,settings=None,history=None,edge_history=None,board_mask=None,line_mask=None,line_share=0.5):
     settings=settings or Settings()
-    prepared=color_masks(rgb,settings,color,history,edge_history,board_mask=board_mask)
+    prepared=color_masks(rgb,settings,color,history,edge_history,board_mask=board_mask,line_mask=line_mask,line_share=line_share)
     _,ds=detect_red(rgb,settings,history,prepared,edge_history=edge_history)
     for d in ds:
         d['metrics']['source_color']=color
@@ -741,19 +811,21 @@ def paint_other_color(rgb,region,source,target,palettes):
     return x,y,cv2.cvtColor(hsvp,cv2.COLOR_HSV2RGB)
 
 
-def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None,models=None,board_mask=None):
+def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None,models=None,board_mask=None,floor_lines=None):
     begin=time.perf_counter()
     if rgb.shape!=(240,320,3):raise ValueError('Expected native 320x240 RGB input; got {}'.format(rgb.shape))
     settings=settings or Settings();rules=rules or Rules()
     models=MODELS if models is None else models
     if board_mask is None:
         board_mask = parking_board_mask(rgb, models['red'].get('parking_board'))
+    line_mask=floor_line_mask(rgb,floor_lines)
+    line_share=floor_lines[0][3] if floor_lines else 0.5
     all_ds=[];masks={};weak_masks={};trackers=tracker
     for color in ['red','green']:
         tr=trackers[color] if trackers is not None else None
         hint=tr.hint(rgb.shape) if tr else None
         edge_hint=tr.hint(rgb.shape,locked_only=True) if tr else None
-        prepared,ds=extract_color(rgb,color,settings,hint,edge_history=edge_hint,board_mask=board_mask)
+        prepared,ds=extract_color(rgb,color,settings,hint,edge_history=edge_hint,board_mask=board_mask,line_mask=line_mask,line_share=line_share)
         for d in ds:
             m=d['metrics'];model=models[color];label,margin=infer_exported(model,m)
             m.update(model_label=label,model_margin=margin,classification_ratio=m['avg_ratio'],
@@ -799,6 +871,7 @@ def process_frame(rgb,reference=None,settings=None,rules=None,tracker=None,model
         m['target_color']=target;m['changed_pixels']=int(cv2.countNonZero(region))
         m['render_bbox_xywh']=list(cv2.boundingRect(region))
     process_frame.last_parking_board_mask = board_mask
+    process_frame.last_floor_line_mask = line_mask
     process_frame.last_color_masks=masks
     process_frame.last_timing_ms=(time.perf_counter()-begin)*1000
     return out,changed,all_ds
@@ -824,8 +897,10 @@ class PillarColorProcessor:
     and palettes; setting it loads models.json and palettes.json from that folder.
     """
 
-    def __init__(self, settings=None, rules=None, model_dir=None):
+    def __init__(self, settings=None, rules=None, model_dir=None, floor_lines_path=None):
         self.settings = settings if settings is not None else Settings()
+        # Optional floor_lines.json next to this file (see floor_line_tool.py).
+        self.floor_lines = load_floor_lines(floor_lines_path)
         self.rules = rules if rules is not None else Rules()
         self.models, self.palettes = MODELS, PALETTES
         if model_dir is not None:
@@ -870,7 +945,8 @@ class PillarColorProcessor:
         board_mask = parking_board_mask(rgb, self.models['red'].get('parking_board'))
         out, mask, detections = process_frame(
             rgb, reference=self.palettes, settings=self.settings, rules=self.rules,
-            tracker=self.tracker, models=self.models, board_mask=board_mask)
+            tracker=self.tracker, models=self.models, board_mask=board_mask,
+            floor_lines=self.floor_lines)
         self.last_parking_board_mask = board_mask
         self.last_changed_mask = mask
         self.last_detections = detections
@@ -927,6 +1003,7 @@ class DualPreview:
     def __init__(self,args,settings,rules):
         self.args,self.settings,self.rules=args,settings,rules
         self.tracker={c:Stabilizer(rules) for c in ['red','green']}
+        self.floor_lines=getattr(args,'floor_lines',None) or []
         self.show_debug=args.debug;self.started=self.last_print=time.monotonic();self.times=deque(maxlen=120)
         for name in [self.ORIGINAL,self.RESULT]:cv2.namedWindow(name,cv2.WINDOW_AUTOSIZE)
     def run(self,rgb):
@@ -934,7 +1011,7 @@ class DualPreview:
         if rgb is None:
             if now-self.started>10:raise RuntimeError('No image after 10 seconds')
             return
-        out,mask,ds=process_frame(rgb,PALETTES,self.settings,self.rules,self.tracker)
+        out,mask,ds=process_frame(rgb,PALETTES,self.settings,self.rules,self.tracker,floor_lines=self.floor_lines)
         self.times.append(process_frame.last_timing_ms)
         cv2.imshow(self.ORIGINAL,cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR));cv2.imshow(self.RESULT,cv2.cvtColor(out,cv2.COLOR_RGB2BGR))
         if self.show_debug:
@@ -973,6 +1050,7 @@ def build_parser(default_rules=None):
     p.add_argument('--min-area',type=int,default=settings.min_area);p.add_argument('--min-size',type=int,default=settings.min_size)
     p.add_argument('--grow-pixels',type=int,default=settings.grow_pixels)
     p.add_argument('--no-straight-edges',action='store_true',default=not rules.straight_edges)
+    p.add_argument('--no-floor-lines',action='store_true',help='Ignore floor_lines.json for this run')
     return p
 
 
@@ -989,10 +1067,12 @@ def main():
     print('Running file:',Path(__file__).resolve());print('ACTIVE 320x240 RGB; no height changes; special RED <-> GREEN; standard colors retained')
     print('Rules:',asdict(rules));print('Color detection:',asdict(settings))
     for c in ['red','green']:print(c,'features:',MODELS[c]['features'],'standard reference HSV:',PALETTES[c]['median_hsv'])
+    args.floor_lines=[] if args.no_floor_lines else load_floor_lines()
+    if not args.floor_lines:print('Floor-line exclusion: off')
     if args.image:
         # A still image has no temporal history. Keep single-photo diagnostics
         # instantaneous; the live preview and recording use confirmed tracks.
-        rgb=read_rgb(args.image);out,mask,ds=process_frame(rgb,PALETTES,settings,rules)
+        rgb=read_rgb(args.image);out,mask,ds=process_frame(rgb,PALETTES,settings,rules,floor_lines=args.floor_lines)
         save_result(args.output_dir,rgb,out,mask,ds,PALETTES,settings,rules,str(args.image))
         if not args.no_window:
             try:

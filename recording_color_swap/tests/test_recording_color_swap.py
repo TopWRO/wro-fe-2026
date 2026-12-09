@@ -32,6 +32,8 @@ def load_file(name, path):
 
 
 processor = load_file("pillar_color_processor", NEW / "pillar_color_processor.py")
+# Keep tests independent of a venue floor_lines.json present on the car.
+processor.FLOOR_LINES_PATH = NEW / "tests" / "no_floor_lines_for_tests.json"
 original = load_file("_original_bidirectional_for_tests", ORIGINAL)
 
 
