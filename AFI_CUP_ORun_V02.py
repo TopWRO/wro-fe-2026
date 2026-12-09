@@ -33,6 +33,31 @@ import AFI_CUP_V05 as R
 # ============================================================
 PARK_ANGLE =1080
 
+# ============================================================
+# 停车最后的小幅前进摆正（让车停得更平）
+#   CCW：轮子打右往前；CW：轮子打左往前。
+#   FINAL_NUDGE_DISTANCE 是驱动轮转角（度），和 motor_run 的 run_distance 同单位；
+#   设为 0 即关闭这一步。前方 ToF 小于 FINAL_NUDGE_FRONT_STOP_CM 时提前停。
+# ============================================================
+FINAL_NUDGE_DISTANCE = 60
+FINAL_NUDGE_SPEED = 0.08
+FINAL_NUDGE_FRONT_STOP_CM = 5
+
+
+def final_nudge(car, steer_cmd):
+    """停车完成后轮子打向 steer_cmd（1=右，-1=左）往前走一点点。"""
+    if FINAL_NUDGE_DISTANCE <= 0:
+        return
+    car.motor_run(
+        target_steering=steer_cmd,
+        speed=FINAL_NUDGE_SPEED,
+        run_time=3,
+        stop_dist_cm=FINAL_NUDGE_FRONT_STOP_CM,
+        direction="front",
+        run_distance=FINAL_NUDGE_DISTANCE
+    )
+    car.steering.run(0)
+
 
 def build_robot():
     """
@@ -276,6 +301,9 @@ def run_program(car, sense, run_clockwise):
             run_distance=160
         )
 
+        # 最后轮子打右往前一点点，停得更平
+        final_nudge(car, steer_cmd=1)
+
     else:
         #Start from parkinglot
         car.gyro_turn(steer_cmd=1,speed=0.15, target_angle_deg= 40,max_time=20.0)
@@ -440,6 +468,9 @@ def run_program(car, sense, run_clockwise):
             direction="back",
             run_distance=160
         )
+
+        # 最后轮子打左往前一点点，停得更平
+        final_nudge(car, steer_cmd=-1)
 
 
 
