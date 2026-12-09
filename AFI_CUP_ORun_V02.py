@@ -31,7 +31,7 @@ import AFI_CUP_V05 as R
 #   CCW 用 -PARK_ANGLE，例如原来的 -1095 = -PARK_ANGLE - 15
 #   AI Run 之前的出库动作和 ai_run 的 stop_delta_deg 不受影响。
 # ============================================================
-PARK_ANGLE = 1080
+PARK_ANGLE =1080
 
 
 def build_robot():
@@ -202,7 +202,7 @@ def run_program(car, sense, run_clockwise):
             target_angle_deg=-PARK_ANGLE ,
             speed=0.15,
             wall_side="right",
-            wall_target_cm=32,
+            wall_target_cm=33,
             run_time=20,
             run_distance=20000
         )
@@ -223,7 +223,8 @@ def run_program(car, sense, run_clockwise):
             direction="R2"
         )
 
-        car.gyro_turn(
+        car.gyro_turn( #
+            
             steer_cmd=1,
             speed=-0.1,
             target_angle_deg=(-PARK_ANGLE - 78),
@@ -270,7 +271,7 @@ def run_program(car, sense, run_clockwise):
             target_steering=-1,
             speed=-0.08,
             run_time=10,
-            stop_dist_cm=7,
+            stop_dist_cm=6,
             direction="back",
             run_distance=160
         )
@@ -426,21 +427,20 @@ def run_program(car, sense, run_clockwise):
             target_steering=-1,
             speed=0.08,
             run_time=10,
-            stop_dist_cm=7,
+            stop_dist_cm=6,
             direction="front",
             run_distance=155
         )
 
-        car.motor_run(
+        car.motor_run( #hui zheng 
             target_steering=1,
             speed=-0.08,
             run_time=10,
-            stop_dist_cm=7,
+            stop_dist_cm=5.5,#5.7 6
             direction="back",
             run_distance=160
         )
 
-    time.sleep(60)
 
 
 
@@ -475,5 +475,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 

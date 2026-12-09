@@ -6,3 +6,7 @@ __pycache__/
 data/
 
 /Temp_test_01/bidirectional_area_model/captures_bidirectional_320x240_no_red/
+
+# DonkeyCar tub recordings kept only on the Pi
+/*colordata[0-9]*/
+/PRORC*/
