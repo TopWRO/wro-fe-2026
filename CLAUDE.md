@@ -26,11 +26,11 @@
 - 比赛库 `AFI_CUP_V05.py`（障碍赛）/ `AFI_CUP_V05f.py`（开放赛）的 `UnifiedRobotIO` 已适配当前固件：按字段名解析；ToF 的 -1/-2 统一成 -1（下游代码只判断 `!= -1`）；`degree=nan` → `angle_valid=False` 并保留上次角度；角度不取反（`angle = degree`；当前固件 CW 为正、CCW 为负，与比赛流程目标角度一致；旧代码的取反会导致 CW 时 `ai_run` 永远到不了停止角度）；颜色存为 `C1R/C1G/C1B/C1C`；发送 `\nreset\n` 后丢弃数据帧，直到收到 `# OK reset`（1 秒超时并警告）。
 
 ## 可选红绿处理录制（2026-11-15）
-- 新入口：`recording_color_swap/recording_n03_color_swap.py`，基于 `Recording_N02.py`，原文件保留。
+- 新入口：`recording_color_swap/recording_n03_color_swap.py`，基于 `Recording_N02.py`（2026-12-08 在 Pi 上改名为 `fei.py`，内容不变）。
 - 新处理器：`recording_color_swap/pillar_color_processor.py`，基于 `Temp_test_01/bidirectional_area_model/green_red_live_area_model_320x240.py`，内嵌模型和调色板；`PillarColorProcessor.run(rgb)` 可独立调用，不打开硬件。
 - 2026-11-27 双向模型融合 153 张新图与 212 张旧图。红柱使用投影面积和核心宽高比，绿柱再用归一化底边行辅助判断远近，并以 ±8 像素位移做训练扰动。配色通过 139 张标准柱原图重算。预览、录制和 V05 可选换色使用同一套标定，留出评估及距离代理的范围见 `Temp_test_01/bidirectional_area_model/fusion_calibration_20261127.json`。
 - 2026-11-29 增加粉色停车板保护。参数在 `models.json` 的 `red.parking_board` 中，独立预览、Recording N3 和 V05 使用同一标定。在红绿检测前和边缘补齐后均保护板面。129 张原图和 29 张同框样本的离线效果见 `Temp_test_01/bidirectional_area_model/parking_board_evaluation_20261129.json`。
-- 2026-12-08 现场标定：用 12-07 比赛现场照片（`~/Downloads/bidirectional_area_model/*_xianchang_*`，未提交）与 11-15、11-22 数据重新拟合。绿色强种子阈值单独设为 `Settings.green_v_min = 55`（现场深色墙前高绿柱上部 V 53–66），红色仍为 70；红模型 C=10/gamma=0.2 并加入仅顶部截断帧。现场逐帧回放 331→360/385，橙线等误换帧 77→4。详见 `Temp_test_01/bidirectional_area_model/venue_fusion_20261208/`。
+- 2026-12-08 现场标定：用 12-07 比赛现场照片（`Temp_test_01/bidirectional_area_model/captures_bidirectional_320x240_xianchang_*` 及同日未标注的 `captures_bidirectional_320x240`）与 11-15、11-22 数据重新拟合。绿色强种子阈值单独设为 `Settings.green_v_min = 55`（现场深色墙前高绿柱上部 V 53–66），红色仍为 70；红模型 C=10/gamma=0.2 并加入仅顶部截断帧。现场逐帧回放 331→360/385，橙线等误换帧 77→4。详见 `Temp_test_01/bidirectional_area_model/venue_fusion_20261208/`。
 - 图像流：RGB **320×240** → 可选红绿替换 → 缩放 **160×120** → 与原 PS4 angle/throttle/mode 一起写 Tub。原油门录制阈值及电机控制参数保持原行为。
 - 启动前设置 `ENABLE_COLOR_SWAP`，或用 `--color-swap` / `--no-color-swap`；外部 `build_vehicle_recording(enable_color_swap=True/False)` 可覆盖默认值。仅非标准高度且分类可靠的柱子换色；标准/不确定目标保留原色。
 - 逐帧检测与边缘保护分开：每帧可靠判为tall/low立即换色，stand/unknown立即保留原色，遮挡后首个可靠识别结果不等待五帧。`pillar_color_processor.py` 的 `SWAP_CONFIRM_FRAMES = 5` 仅授权左右离场保护；目标进入左/右边缘后才用历史状态抵抗截断并补齐最多4像素浅锯齿。完整视野负证据或漏检清除保护资格，后续可重新累计；上下截断单独出现时不历史强制。无当前目标不画历史残影，超过6帧未匹配清除轨迹；保护大空白和相反颜色。实景遮挡/同位置目标替换仍需实测。
