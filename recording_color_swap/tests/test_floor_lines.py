@@ -138,6 +138,28 @@ class FloorLineTool(unittest.TestCase):
                 tool.set_enabled(True)
                 self.assertEqual(len(processor.load_floor_lines(lines_file, quiet=True)), 1)
 
+    def test_both_lines_in_one_photo(self):
+        rgb = tape_scene(with_pillar=False)
+        cv2.line(rgb, (10, 200), (200, 90), (30, 50, 160), 9)    # blue tape right next to the orange one
+        bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+        with tempfile.TemporaryDirectory() as folder:
+            photos = Path(folder) / "photos"
+            for sub in ("orange", "lines"):
+                (photos / sub).mkdir(parents=True)
+            cv2.imwrite(str(photos / "orange" / "a_raw.png"), bgr)
+            lines_file = Path(folder) / "floor_lines.json"
+            with patch.object(tool, "LINES_FILE", lines_file), patch.object(tool, "CHECK_SETS", []), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                tool.calibrate(SimpleNamespace(photos=str(photos), no_check=True))
+                only_orange = json.loads(lines_file.read_text(encoding="utf-8"))["lines"]
+                self.assertEqual(set(only_orange), {"orange"})
+                self.assertLessEqual(only_orange["orange"]["hsv_max"][0], 30)
+                (photos / "orange" / "a_raw.png").rename(photos / "lines" / "a_raw.png")
+                tool.calibrate(SimpleNamespace(photos=str(photos), no_check=True))
+                both = json.loads(lines_file.read_text(encoding="utf-8"))["lines"]
+                self.assertEqual(set(both), {"orange", "blue"})
+                self.assertGreaterEqual(both["blue"]["hsv_min"][0], 90)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

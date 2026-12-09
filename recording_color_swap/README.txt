@@ -79,6 +79,8 @@
     /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/orange
     /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/blue
       （对着线按 S 保存，Q 退出；每种线 10~20 张，远近/左右/转角/不同灯光）
+      蓝橙线同框没关系：orange/ 只找橙线、blue/ 只找蓝线；也可以只拍一次放进
+      floor_line_photos/lines/（其他文件夹名会同时找两种线）
     /home/pi/env/bin/python floor_line_tool.py calibrate
       （打印颜色范围、柱子照片排除前后对比；生成 floor_line_photos/calibration_sheet.png）
     /home/pi/env/bin/python pillar_color_processor.py

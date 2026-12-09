@@ -14,9 +14,11 @@ HSV 颜色范围，写入同目录的 floor_lines.json。pillar_color_processor.
       /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/orange
       /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/blue
     每种线拍 10~20 张：远近、左右、转角处、不同灯光各几张。
-    画面里尽量不要有红柱；有也没关系，工具只取细长的线条。
-    也可以把别处拍的 320x240 照片直接放进 orange/ 或 blue/ 文件夹。
-    文件夹名以 orange 或 blue 开头即可（如 orange_corner）。
+    蓝线和橙线挨在一起、同在一张照片里没关系：orange*/ 文件夹只找橙色细长线条，
+    blue*/ 只找蓝色；其他名字的文件夹（如 lines/）同时找两种线，所以也可以只拍一次：
+      /home/pi/env/bin/python pillar_color_processor.py --no-floor-lines --output-dir floor_line_photos/lines
+    画面里有柱子也没关系，工具只取贴在白色地垫上的细长线条。
+    也可以把别处拍的 320x240 照片直接放进这些文件夹。
 
  2. 标定并自检：
       /home/pi/env/bin/python floor_line_tool.py calibrate
@@ -122,41 +124,45 @@ def find_line_pixels(rgb, family):
     return keep, hsv
 
 
-def family_of(folder_name):
+def families_of(folder_name):
+    """orange*/ or blue*/ -> that line only; any other folder -> look for every line color."""
     for family in FAMILIES:
         if folder_name.lower().startswith(family):
-            return family
-    return None
+            return [family]
+    return list(FAMILIES)
 
 
 def calibrate(args):
     photos = Path(args.photos).expanduser()
     if not photos.is_dir():
         sys.exit('找不到照片文件夹 {}（先按说明拍照，见本文件开头）'.format(photos))
-    samples = {}
+    samples = {family: {'hsv': [], 'photos': 0, 'empty': []} for family in FAMILIES}
+    sheet = {}
     for folder in sorted(p for p in photos.iterdir() if p.is_dir()):
-        family = family_of(folder.name)
-        if family is None:
-            print('跳过文件夹 {}（名字需以 orange 或 blue 开头）'.format(folder.name))
-            continue
+        families = families_of(folder.name)
         files = photo_files(folder)
-        print('\n[{}] {}：{} 张照片'.format(family, folder.name, len(files)))
-        entry = samples.setdefault(family, {'hsv': [], 'photos': 0, 'empty': [], 'sheet': []})
+        print('\n{}：{} 张照片，找 {}'.format(folder.name, len(files), ' + '.join(families)))
         for f in files:
             rgb = read_rgb(f)
             if rgb is None:
                 print('  读不出：', f.name)
                 continue
-            keep, hsv = find_line_pixels(rgb, family)
-            count = int(keep.sum())
-            if count == 0:
-                entry['empty'].append(f.name)
-                print('  {:<45s} 没找到线'.format(f.name[-45:]))
-                continue
-            entry['photos'] += 1
-            entry['hsv'].append(hsv[keep])
-            entry['sheet'].append((f, rgb, keep))
-            print('  {:<45s} 线像素 {}'.format(f.name[-45:], count))
+            found = []
+            for family in families:
+                keep, hsv = find_line_pixels(rgb, family)
+                count = int(keep.sum())
+                entry = samples[family]
+                if count == 0:
+                    entry['empty'].append(f.name)
+                    found.append('{} 没找到'.format(family))
+                    continue
+                entry['photos'] += 1
+                entry['hsv'].append(hsv[keep])
+                row = sheet.setdefault(str(f), [f, rgb, np.zeros(keep.shape, bool)])
+                row[2] |= keep
+                found.append('{} {}'.format(family, count))
+            print('  {:<45s} {}'.format(f.name[-45:], '，'.join(found)))
+    samples = {k: v for k, v in samples.items() if v['photos'] or v['empty']}
     lines = {}
     for family, entry in samples.items():
         if not entry['hsv']:
@@ -201,8 +207,7 @@ def calibrate(args):
     LINES_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print('\n已写入 {}{}'.format(LINES_FILE, '（旧文件备份为 floor_lines.json.bak）' if old else ''))
     floor_lines = pcp.load_floor_lines(LINES_FILE, quiet=True)
-    sheet_rows = [item for e in samples.values() for item in e['sheet']]
-    write_sheet(photos / 'calibration_sheet.png', sheet_rows, floor_lines)
+    write_sheet(photos / 'calibration_sheet.png', list(sheet.values()), floor_lines)
     if not args.no_check:
         run_check(floor_lines)
 
