@@ -1,0 +1,153 @@
+{
+  "source": null,
+  "program_version": "bidirectional_area_320x240",
+  "width": 320,
+  "height": 240,
+  "settings": {
+    "hue_width": 10,
+    "s_min": 100,
+    "v_min": 70,
+    "min_area": 30,
+    "min_size": 5,
+    "kernel": 3,
+    "weak_s_min": 55,
+    "weak_v_min": 10,
+    "grow_pixels": 2
+  },
+  "rules": {
+    "model_margin": 0.15,
+    "edge_pixels": 1,
+    "edge_s_min": 40,
+    "edge_v_min": 15,
+    "switch_frames": 5,
+    "straight_edges": true
+  },
+  "palettes": {
+    "red": {
+      "median_hsv": [
+        178.0,
+        228.0,
+        152.0
+      ],
+      "standard_photos_used": 53,
+      "standard_photos_by_session": {
+        "baseline_20261115": 34,
+        "reviewed_20261122": 19
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    },
+    "green": {
+      "median_hsv": [
+        75.0,
+        196.0,
+        83.0
+      ],
+      "standard_photos_used": 86,
+      "standard_photos_by_session": {
+        "baseline_20261115": 43,
+        "reviewed_20261122": 43
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    }
+  },
+  "frame_processing_ms": 13.310574000001907,
+  "targets": [
+    {
+      "id": 1,
+      "bbox_xywh": [
+        137,
+        0,
+        27,
+        65
+      ],
+      "shape_bbox_xywh": [
+        137,
+        0,
+        24,
+        65
+      ],
+      "shape_from_strong_core": true,
+      "axis_width_px": 24,
+      "axis_height_px": 65,
+      "axis_w_over_h": 0.36923076923076925,
+      "oriented_width_px": 22.249101638793945,
+      "oriented_height_px": 64.33782958984375,
+      "oriented_w_over_h": 0.34581678898142604,
+      "oriented_h_over_w": 2.891704601576502,
+      "contour_area_px": 1153.0,
+      "rectangle_fill": 0.805471950424495,
+      "polygon_vertices": 4,
+      "outline": "QUAD",
+      "touches_image_border": true,
+      "source_color": "red",
+      "average_quad_valid": true,
+      "average_quad_points": [
+        [
+          137,
+          0
+        ],
+        [
+          159,
+          0
+        ],
+        [
+          160,
+          62
+        ],
+        [
+          146,
+          64
+        ]
+      ],
+      "edge_top_width_px": 22.0,
+      "edge_bottom_width_px": 14.142135620117188,
+      "edge_left_height_px": 64.62971496582031,
+      "edge_right_height_px": 62.00806427001953,
+      "average_width_px": 18.071067810058594,
+      "average_height_px": 63.31888961791992,
+      "average_w_over_h": 0.285397737059247,
+      "average_h_over_w": 3.503882021995169,
+      "quad_fit_fraction": 0.9286587851610273,
+      "bottom_y": 0.2708333333333333,
+      "model_area_pixels": 1268,
+      "model_area_fraction": 0.016510416666666666,
+      "log_area": -4.103763784138592,
+      "box_ratio": 0.34581678898142604,
+      "avg_ratio": 0.285397737059247,
+      "avg_fallback": false,
+      "partial_view": true,
+      "full_box_ratio": 0.353120356798172,
+      "full_avg_ratio": 0.28232789074438897,
+      "full_avg_fallback": false,
+      "model_label": "tall",
+      "model_margin": 1.8211228272974154,
+      "classification_ratio": 0.285397737059247,
+      "model_outside_training_range": false,
+      "decision_reason": "area_plus_selected_aspect_model",
+      "decision": "SHORT-TEXTURE",
+      "changed_pixels": 1268,
+      "raw_decision": "TALL-TEXTURE",
+      "track_id": 1,
+      "filtered_ratio": 0.35983372889690546,
+      "pending_votes": 0,
+      "decision_held": true,
+      "target_color": "green",
+      "render_bbox_xywh": [
+        138,
+        0,
+        26,
+        65
+      ]
+    }
+  ]
+}

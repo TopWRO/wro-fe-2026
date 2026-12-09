@@ -1,0 +1,153 @@
+{
+  "source": null,
+  "program_version": "bidirectional_area_320x240",
+  "width": 320,
+  "height": 240,
+  "settings": {
+    "hue_width": 10,
+    "s_min": 100,
+    "v_min": 70,
+    "min_area": 30,
+    "min_size": 5,
+    "kernel": 3,
+    "weak_s_min": 55,
+    "weak_v_min": 10,
+    "grow_pixels": 2
+  },
+  "rules": {
+    "model_margin": 0.15,
+    "edge_pixels": 1,
+    "edge_s_min": 40,
+    "edge_v_min": 15,
+    "switch_frames": 5,
+    "straight_edges": true
+  },
+  "palettes": {
+    "red": {
+      "median_hsv": [
+        178.0,
+        228.0,
+        152.0
+      ],
+      "standard_photos_used": 53,
+      "standard_photos_by_session": {
+        "baseline_20261115": 34,
+        "reviewed_20261122": 19
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    },
+    "green": {
+      "median_hsv": [
+        75.0,
+        196.0,
+        83.0
+      ],
+      "standard_photos_used": 86,
+      "standard_photos_by_session": {
+        "baseline_20261115": 43,
+        "reviewed_20261122": 43
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    }
+  },
+  "frame_processing_ms": 14.60003699992285,
+  "targets": [
+    {
+      "id": 1,
+      "bbox_xywh": [
+        87,
+        19,
+        39,
+        64
+      ],
+      "shape_bbox_xywh": [
+        92,
+        26,
+        34,
+        56
+      ],
+      "shape_from_strong_core": true,
+      "axis_width_px": 34,
+      "axis_height_px": 56,
+      "axis_w_over_h": 0.6071428571428571,
+      "oriented_width_px": 23.419281005859375,
+      "oriented_height_px": 54.003013610839844,
+      "oriented_w_over_h": 0.4336661871247589,
+      "oriented_h_over_w": 2.305921074064084,
+      "contour_area_px": 798.5,
+      "rectangle_fill": 0.6313691633069569,
+      "polygon_vertices": 8,
+      "outline": "IRREGULAR/ROUND",
+      "touches_image_border": false,
+      "source_color": "green",
+      "average_quad_valid": true,
+      "average_quad_points": [
+        [
+          92,
+          44
+        ],
+        [
+          111,
+          26
+        ],
+        [
+          125,
+          77
+        ],
+        [
+          108,
+          81
+        ]
+      ],
+      "edge_top_width_px": 26.172504425048828,
+      "edge_bottom_width_px": 17.464248657226562,
+      "edge_left_height_px": 40.31128692626953,
+      "edge_right_height_px": 52.88667297363281,
+      "average_width_px": 21.818376541137695,
+      "average_height_px": 46.59897994995117,
+      "average_w_over_h": 0.46821575417683703,
+      "average_h_over_w": 2.1357675197368886,
+      "quad_fit_fraction": 0.9400785854616895,
+      "bottom_y": 0.3458333333333333,
+      "model_area_pixels": 1459,
+      "model_area_fraction": 0.018997395833333333,
+      "log_area": -3.963453370612978,
+      "box_ratio": 0.4336661871247589,
+      "avg_ratio": 0.46821575417683703,
+      "avg_fallback": false,
+      "partial_view": false,
+      "full_box_ratio": 0.3710818290710449,
+      "full_avg_ratio": 0.33272330217903245,
+      "full_avg_fallback": false,
+      "model_label": "tall",
+      "model_margin": 0.9557025993018584,
+      "classification_ratio": 0.46821575417683703,
+      "model_outside_training_range": false,
+      "decision_reason": "area_plus_selected_aspect_model",
+      "decision": "TALL-TEXTURE",
+      "changed_pixels": 1496,
+      "raw_decision": "TALL-TEXTURE",
+      "track_id": 1,
+      "filtered_ratio": 0.46821575417683703,
+      "pending_votes": 0,
+      "decision_held": false,
+      "target_color": "red",
+      "render_bbox_xywh": [
+        87,
+        19,
+        39,
+        64
+      ]
+    }
+  ]
+}

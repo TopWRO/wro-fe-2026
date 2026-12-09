@@ -1,0 +1,153 @@
+{
+  "source": null,
+  "program_version": "bidirectional_area_320x240",
+  "width": 320,
+  "height": 240,
+  "settings": {
+    "hue_width": 10,
+    "s_min": 100,
+    "v_min": 70,
+    "min_area": 30,
+    "min_size": 5,
+    "kernel": 3,
+    "weak_s_min": 55,
+    "weak_v_min": 10,
+    "grow_pixels": 2
+  },
+  "rules": {
+    "model_margin": 0.15,
+    "edge_pixels": 1,
+    "edge_s_min": 40,
+    "edge_v_min": 15,
+    "switch_frames": 5,
+    "straight_edges": true
+  },
+  "palettes": {
+    "red": {
+      "median_hsv": [
+        178.0,
+        228.0,
+        152.0
+      ],
+      "standard_photos_used": 53,
+      "standard_photos_by_session": {
+        "baseline_20261115": 34,
+        "reviewed_20261122": 19
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    },
+    "green": {
+      "median_hsv": [
+        75.0,
+        196.0,
+        83.0
+      ],
+      "standard_photos_used": 86,
+      "standard_photos_by_session": {
+        "baseline_20261115": 43,
+        "reviewed_20261122": 43
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    }
+  },
+  "frame_processing_ms": 14.62029600003234,
+  "targets": [
+    {
+      "id": 1,
+      "bbox_xywh": [
+        272,
+        106,
+        48,
+        54
+      ],
+      "shape_bbox_xywh": [
+        272,
+        106,
+        48,
+        53
+      ],
+      "shape_from_strong_core": true,
+      "axis_width_px": 48,
+      "axis_height_px": 53,
+      "axis_w_over_h": 0.9056603773584906,
+      "oriented_width_px": 52.30470657348633,
+      "oriented_height_px": 46.2631721496582,
+      "oriented_w_over_h": 1.130590578706626,
+      "oriented_h_over_w": 0.8844934840550157,
+      "contour_area_px": 1850.5,
+      "rectangle_fill": 0.7647384235048361,
+      "polygon_vertices": 6,
+      "outline": "POLYGON-6",
+      "touches_image_border": true,
+      "source_color": "red",
+      "average_quad_valid": false,
+      "average_quad_points": [
+        [
+          291,
+          106
+        ],
+        [
+          319,
+          117
+        ],
+        [
+          319,
+          148
+        ],
+        [
+          273,
+          146
+        ]
+      ],
+      "edge_top_width_px": 30.08321762084961,
+      "edge_bottom_width_px": 46.04345703125,
+      "edge_left_height_px": 43.863426208496094,
+      "edge_right_height_px": 31.0,
+      "average_width_px": 38.063337326049805,
+      "average_height_px": 37.43171310424805,
+      "average_w_over_h": 1.016874039936208,
+      "average_h_over_w": 0.9834059684154525,
+      "quad_fit_fraction": 0.7255420412480169,
+      "bottom_y": 0.6666666666666666,
+      "model_area_pixels": 1960,
+      "model_area_fraction": 0.025520833333333333,
+      "log_area": -3.6682601669112005,
+      "box_ratio": 1.130590578706626,
+      "avg_ratio": 1.130590578706626,
+      "avg_fallback": true,
+      "partial_view": true,
+      "full_box_ratio": 1.1055556535720825,
+      "full_avg_ratio": 1.1055556535720825,
+      "full_avg_fallback": true,
+      "model_label": "low",
+      "model_margin": 1.328552497624134,
+      "classification_ratio": 1.130590578706626,
+      "model_outside_training_range": false,
+      "decision_reason": "area_plus_selected_aspect_model",
+      "decision": "SHORT-TEXTURE",
+      "changed_pixels": 1902,
+      "raw_decision": "SHORT-TEXTURE",
+      "track_id": 5,
+      "filtered_ratio": 1.203971025579582,
+      "pending_votes": 0,
+      "decision_held": false,
+      "target_color": "green",
+      "render_bbox_xywh": [
+        272,
+        106,
+        48,
+        53
+      ]
+    }
+  ]
+}

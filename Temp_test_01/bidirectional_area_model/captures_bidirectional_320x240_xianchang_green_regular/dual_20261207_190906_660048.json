@@ -1,0 +1,147 @@
+{
+  "source": null,
+  "program_version": "bidirectional_area_320x240",
+  "width": 320,
+  "height": 240,
+  "settings": {
+    "hue_width": 10,
+    "s_min": 100,
+    "v_min": 70,
+    "min_area": 30,
+    "min_size": 5,
+    "kernel": 3,
+    "weak_s_min": 55,
+    "weak_v_min": 10,
+    "grow_pixels": 2
+  },
+  "rules": {
+    "model_margin": 0.15,
+    "edge_pixels": 1,
+    "edge_s_min": 40,
+    "edge_v_min": 15,
+    "switch_frames": 5,
+    "straight_edges": true
+  },
+  "palettes": {
+    "red": {
+      "median_hsv": [
+        178.0,
+        228.0,
+        152.0
+      ],
+      "standard_photos_used": 53,
+      "standard_photos_by_session": {
+        "baseline_20261115": 34,
+        "reviewed_20261122": 19
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    },
+    "green": {
+      "median_hsv": [
+        75.0,
+        196.0,
+        83.0
+      ],
+      "standard_photos_used": 86,
+      "standard_photos_by_session": {
+        "baseline_20261115": 43,
+        "reviewed_20261122": 43
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    }
+  },
+  "frame_processing_ms": 31.51111099998616,
+  "targets": [
+    {
+      "id": 1,
+      "bbox_xywh": [
+        296,
+        218,
+        24,
+        14
+      ],
+      "shape_bbox_xywh": [
+        298,
+        219,
+        22,
+        6
+      ],
+      "shape_from_strong_core": true,
+      "axis_width_px": 22,
+      "axis_height_px": 6,
+      "axis_w_over_h": 3.6666666666666665,
+      "oriented_width_px": 21.376670837402344,
+      "oriented_height_px": 3.530102252960205,
+      "oriented_w_over_h": 6.05553870839767,
+      "oriented_h_over_w": 0.1651380741094471,
+      "contour_area_px": 44.0,
+      "rectangle_fill": 0.5830762086658742,
+      "polygon_vertices": 6,
+      "outline": "POLYGON-6",
+      "touches_image_border": true,
+      "source_color": "green",
+      "average_quad_valid": true,
+      "average_quad_points": [
+        [
+          315,
+          219
+        ],
+        [
+          319,
+          221
+        ],
+        [
+          307,
+          224
+        ],
+        [
+          298,
+          223
+        ]
+      ],
+      "edge_top_width_px": 4.4721360206604,
+      "edge_bottom_width_px": 9.05538558959961,
+      "edge_left_height_px": 17.464248657226562,
+      "edge_right_height_px": 12.369317054748535,
+      "average_width_px": 6.763760805130005,
+      "average_height_px": 14.916782855987549,
+      "average_w_over_h": 0.4534329466634994,
+      "average_h_over_w": 2.2053977492335104,
+      "quad_fit_fraction": 0.7672413793103449,
+      "bottom_y": 0.9666666666666667,
+      "model_area_pixels": 265,
+      "model_area_fraction": 0.0034505208333333332,
+      "log_area": -5.669230093149541,
+      "box_ratio": 6.05553870839767,
+      "avg_ratio": 0.4534329466634994,
+      "avg_fallback": false,
+      "partial_view": true,
+      "full_box_ratio": 1.7692307233810425,
+      "full_avg_ratio": 1.765725173792694,
+      "full_avg_fallback": false,
+      "model_label": "low",
+      "model_margin": 0.08345142411619207,
+      "classification_ratio": 0.4534329466634994,
+      "model_outside_training_range": false,
+      "decision_reason": "area_plus_selected_aspect_model",
+      "decision": "UNKNOWN-KEEP",
+      "changed_pixels": 0,
+      "raw_decision": "UNKNOWN-KEEP",
+      "track_id": 12,
+      "filtered_ratio": 0.4534329466634994,
+      "pending_votes": 0,
+      "decision_held": false,
+      "target_color": "green"
+    }
+  ]
+}

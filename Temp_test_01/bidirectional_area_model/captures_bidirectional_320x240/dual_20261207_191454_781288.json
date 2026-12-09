@@ -1,0 +1,153 @@
+{
+  "source": null,
+  "program_version": "bidirectional_area_320x240",
+  "width": 320,
+  "height": 240,
+  "settings": {
+    "hue_width": 10,
+    "s_min": 100,
+    "v_min": 70,
+    "min_area": 30,
+    "min_size": 5,
+    "kernel": 3,
+    "weak_s_min": 55,
+    "weak_v_min": 10,
+    "grow_pixels": 2
+  },
+  "rules": {
+    "model_margin": 0.15,
+    "edge_pixels": 1,
+    "edge_s_min": 40,
+    "edge_v_min": 15,
+    "switch_frames": 5,
+    "straight_edges": true
+  },
+  "palettes": {
+    "red": {
+      "median_hsv": [
+        178.0,
+        228.0,
+        152.0
+      ],
+      "standard_photos_used": 53,
+      "standard_photos_by_session": {
+        "baseline_20261115": 34,
+        "reviewed_20261122": 19
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    },
+    "green": {
+      "median_hsv": [
+        75.0,
+        196.0,
+        83.0
+      ],
+      "standard_photos_used": 86,
+      "standard_photos_by_session": {
+        "baseline_20261115": 43,
+        "reviewed_20261122": 43
+      },
+      "sampling_method": "equal_weight_per_photo_strong_foreground_median; circular_hue_180",
+      "input_resolution_wh": [
+        320,
+        240
+      ],
+      "provenance": "2026-11-15 baseline plus 2026-11-22 captures, including visually reviewed far views; no converted images used"
+    }
+  },
+  "frame_processing_ms": 11.223999999970147,
+  "targets": [
+    {
+      "id": 1,
+      "bbox_xywh": [
+        178,
+        33,
+        13,
+        18
+      ],
+      "shape_bbox_xywh": [
+        179,
+        33,
+        12,
+        17
+      ],
+      "shape_from_strong_core": true,
+      "axis_width_px": 12,
+      "axis_height_px": 17,
+      "axis_w_over_h": 0.7058823529411765,
+      "oriented_width_px": 11.0,
+      "oriented_height_px": 16.0,
+      "oriented_w_over_h": 0.6875,
+      "oriented_h_over_w": 1.4545454545454546,
+      "contour_area_px": 157.5,
+      "rectangle_fill": 0.8948863636363636,
+      "polygon_vertices": 4,
+      "outline": "QUAD",
+      "touches_image_border": false,
+      "source_color": "green",
+      "average_quad_valid": true,
+      "average_quad_points": [
+        [
+          180,
+          33
+        ],
+        [
+          190,
+          34
+        ],
+        [
+          188,
+          49
+        ],
+        [
+          179,
+          48
+        ]
+      ],
+      "edge_top_width_px": 10.049875259399414,
+      "edge_bottom_width_px": 9.05538558959961,
+      "edge_left_height_px": 15.033296585083008,
+      "edge_right_height_px": 15.132745742797852,
+      "average_width_px": 9.552630424499512,
+      "average_height_px": 15.08302116394043,
+      "average_w_over_h": 0.6333366717894264,
+      "average_h_over_w": 1.5789390454441945,
+      "quad_fit_fraction": 0.8834355828220859,
+      "bottom_y": 0.2125,
+      "model_area_pixels": 206,
+      "model_area_fraction": 0.0026822916666666666,
+      "log_area": -5.921083750346183,
+      "box_ratio": 0.6875,
+      "avg_ratio": 0.6333366717894264,
+      "avg_fallback": false,
+      "partial_view": false,
+      "full_box_ratio": 0.7058823704719543,
+      "full_avg_ratio": 0.6530716834691016,
+      "full_avg_fallback": false,
+      "model_label": "low",
+      "model_margin": 1.2705979792753523,
+      "classification_ratio": 0.6333366717894264,
+      "model_outside_training_range": false,
+      "decision_reason": "area_plus_selected_aspect_model",
+      "decision": "SHORT-TEXTURE",
+      "changed_pixels": 211,
+      "raw_decision": "SHORT-TEXTURE",
+      "track_id": 1,
+      "filtered_ratio": 0.5908743802815681,
+      "pending_votes": 0,
+      "decision_held": false,
+      "target_color": "red",
+      "render_bbox_xywh": [
+        178,
+        33,
+        13,
+        18
+      ]
+    }
+  ]
+}
